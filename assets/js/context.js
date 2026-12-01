@@ -22,7 +22,7 @@ export const ctx = {
 // Posting online: the public board, or a team board whose link checked out.
 export const canPostOnline = () => onlineEnabled() && (!ctx.team || Boolean(ctx.teamStatus.info));
 
-// Public games open on Fridays (Game Night). Licensed teams train any day, but
+// Public games open on Fridays and Sundays (Game Night). Licensed teams train any day, but
 // only with a team link that checked out, so a made-up ?team= can't open public play.
 export const isOpen = () => Boolean(ctx.teamStatus.info) || isGameNight();
 

@@ -164,7 +164,7 @@ function focusPanel(r) {
   const others = (id) => ctx.content.snippets.filter((s) => s.category === id && !played.includes(s.id)).length;
   const practiseBtn = (ids, label, cls) => h('button', {
     type: 'button', class: cls, disabled: !open,
-    title: open ? null : 'Practice opens on Friday',
+    title: open ? null : 'Practice opens on Friday and Sunday',
     onclick: () => startFlawPractice(ids, played),
   }, label);
   if (!sum.focus.length) {

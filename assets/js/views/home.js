@@ -26,7 +26,7 @@ export function renderHome(root) {
     const rounds = Math.min(n, ROUNDS_PER_GAME);
     let action;
     if (!n) action = h('button', { class: 'btn btn-ghost', type: 'button', disabled: true, text: 'Coming soon' });
-    else if (!isOpen()) action = h('button', { class: 'btn btn-ghost', type: 'button', disabled: true, text: 'Opens on Friday' });
+    else if (!isOpen()) action = h('button', { class: 'btn btn-ghost', type: 'button', disabled: true, text: 'Opens Friday and Sunday' });
     else action = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => startGame(lvl.id) },
       `Start ${lvl.label}`, h('span', { class: 'btn-sub', text: ` · ${rounds} rounds` }));
     return h('article', { class: `level-card card lift rise-in${n ? '' : ' is-locked'}`, style: { '--i': i } },
@@ -64,9 +64,9 @@ export function renderHome(root) {
     titleStage(toLevels),
     slides.el,
     isOpen() ? null : h('section', { class: 'gamenight-closed card', id: 'game-night-closed', role: 'status' },
-      h('h2', { text: 'Public games open on Fridays' }),
+      h('h2', { text: 'Public games open on Fridays and Sundays' }),
       h('p', {}, 'The next Game Night is ', h('strong', { text: nextGameNightLabel() }),
-        '. Games open from midnight to midnight West Africa Time, and the Th3 SpaceIO community plays together live at 6pm.'),
+        '. Games open from midnight to midnight West Africa Time, and the Th3 SpaceIO community plays together live on Sundays at 7pm.'),
       h('p', { class: 'muted' }, 'Practice is open every day: ', h('a', { href: '#practice-title', text: 'practise one kind of code' }), ' below, or a flaw from your Progress page. Running staff training or a class? Team boards work any day.'),
       h('a', { class: 'btn btn-primary', href: GAME_NIGHT_URL, rel: 'noopener', text: 'Join Game Night' })),
     h('section', { id: 'levels', class: 'levels-section', 'aria-labelledby': 'levels-title' },

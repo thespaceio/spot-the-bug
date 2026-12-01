@@ -8,6 +8,10 @@ Each round shows a short piece of code with one security flaw: backend code, a m
 
 Live at **https://thespaceio.github.io/spot-the-bug/**
 
+## What's new in v0.17.2
+
+- **Game Night on Fridays and Sundays.** Public games are now open all day (midnight to midnight West Africa Time) on both Fridays and Sundays. The community plays together live on Sundays at 7pm. Change the days with `GAME_DAYS` in `assets/js/gamenight.js`.
+
 ## What's new in v0.17.1
 
 - **Phone layout fixes.** On a phone, the flaw guide, the footer and the Practise buttons no longer run past the edge of the screen, which made the whole page zoom out. Long code lines in the guide now scroll inside their own box.
@@ -42,7 +46,7 @@ Live at **https://thespaceio.github.io/spot-the-bug/**
 ## What's new in v0.13.0
 
 - **Certificate exam.** The certificate now comes from an exam at each level, not from scoreboard games. Each exam is 10 snippets from a **private pool** that never appears in the game or in this repository (now 54 snippets, 18 per level, all 26 flaw types; content in the private repository `thespaceio/spot-the-bug-exam`, loaded only into `arcade.stb_exam_snippets`). The server sends each round's code only when that round starts, times it on its own clock, never sends the answer, and at the end returns only the accuracy and whether it passed (80%, 8 of 10 clean). One attempt per level per day; an unfinished attempt can be carried on for 2 hours. Exams are open every day. Start one from the certificate panel on **Progress** (`assets/js/views/exam.js`, migration `20261113120000_arcade_certificate_exam.sql`).
-- **Practice every day.** Practice by kind of code (home page) and by flaw type (results and Progress) is open every day; full games for the scoreboard stay on Game Night Fridays.
+- **Practice every day.** Practice by kind of code (home page) and by flaw type (results and Progress) is open every day; full games for the scoreboard stay on Game Night days (Fridays and Sundays).
 - **Clock on or off for practice**, on the home page and Progress (remembered on the device). Full games and the exam always have the clock.
 
 ## What's new in v0.12.0
@@ -113,7 +117,7 @@ Live at **https://thespaceio.github.io/spot-the-bug/**
 
 ## What's new in v0.4.0
 
-- **Game Night Fridays:** public games open from midnight to midnight West Africa Time every Friday, when the Th3 SpaceIO community plays live at 6pm. On other days the home screen shows the next Game Night's date. Team boards (`?team=...` links that check out) stay open every day for staff training and classes. Switch it off with `FRIDAY_ONLY` in `assets/js/gamenight.js`.
+- **Game Night Fridays:** public games open from midnight to midnight West Africa Time every Friday (since v0.17.2, Sundays too), when the Th3 SpaceIO community plays live (now Sundays at 7pm). On other days the home screen shows the next Game Night's date. Team boards (`?team=...` links that check out) stay open every day for staff training and classes. Switch it off with `FRIDAY_ONLY` in `assets/js/gamenight.js`.
 
 ## Everything in the game
 

@@ -1,6 +1,6 @@
 {
   "name": "spot-the-bug",
-  "version": "0.17.2",
+  "version": "0.17.3",
   "private": true,
   "type": "module",
   "description": "Spot the Bug: a timed secure coding game by Th3 SpaceIO",

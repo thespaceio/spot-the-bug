@@ -8,6 +8,10 @@ Each round shows a short piece of code with one security flaw: backend code, a m
 
 Live at **https://thespaceio.github.io/spot-the-bug/**
 
+## What's new in v0.17.3
+
+- **Open every day.** Public games are no longer limited to Game Night: anyone can play a full game for the scoreboard on any day, any time. The community still plays together live on Sundays at 7pm. To limit play to certain days again, set `FRIDAY_ONLY` to `true` in `assets/js/gamenight.js`.
+
 ## What's new in v0.17.2
 
 - **Game Night on Fridays and Sundays.** Public games are now open all day (midnight to midnight West Africa Time) on both Fridays and Sundays. The community plays together live on Sundays at 7pm. Change the days with `GAME_DAYS` in `assets/js/gamenight.js`.

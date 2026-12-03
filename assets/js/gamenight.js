@@ -1,11 +1,10 @@
-// Game Night: public games open on Fridays and Sundays, from midnight to
-// midnight West Africa Time (WAT, UTC+1 all year). The Th3 SpaceIO community
-// plays together live on Sundays at 7pm.
+// Game Night: public games are open every day, all day. The Th3 SpaceIO
+// community still plays together live on Sundays at 7pm.
 //
-// Team boards (?team=...) stay open every day, for staff training and classes.
-// To change the days, edit GAME_DAYS (0 = Sunday ... 6 = Saturday).
-// To open public play every day again, set FRIDAY_ONLY to false.
-export const FRIDAY_ONLY = true;
+// To limit public play to certain days again, set FRIDAY_ONLY to true and edit
+// GAME_DAYS (0 = Sunday ... 6 = Saturday). Days run midnight to midnight West
+// Africa Time (WAT, UTC+1 all year). Team boards (?team=...) are always open.
+export const FRIDAY_ONLY = false;   // false = open every day (the name is historical)
 export const GAME_DAYS = [5, 0];   // Friday and Sunday
 export const GAME_NIGHT_URL = 'https://th3spaceio.pages.dev/game-night';
 

@@ -32,7 +32,7 @@ Logo PNGs are 2400 px wide (stacked: 1600 px), marks and icon 1024 px, all with 
 | `instagram-answer.png` | 2160 x 2700 (4:5) | The answer to the challenge, for the next day |
 | `story-game-night.png` | 2160 x 3840 (9:16) | Instagram story or WhatsApp status for Game Night |
 
-The flyers follow the Th3 SpaceIO flyer order: logo, category tag, title, supporting text, details, call to action, footer with tagline and handles. QR codes open the live site (the classroom flyer opens `?class`). The challenge snippet (`results.php`) was written for these posts and is not one of the game's 30, so the answer doesn't give away a round.
+The flyers follow the Th3 SpaceIO flyer order: logo, category tag, title, supporting text, details, call to action, footer with tagline and handles. QR codes open the live site (the classroom flyer opens `?class`). The challenge snippet (`results.php`) was written for these posts and is not one of the game's 120, so the answer doesn't give away a round.
 
 ## The mark
 

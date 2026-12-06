@@ -8,6 +8,10 @@ Each round shows a short piece of code with one security flaw: backend code, a m
 
 Live at **https://thespaceio.github.io/spot-the-bug/**
 
+## What's new in v0.18.0
+
+- **Pick your language.** After choosing a level, players choose a language (or "Any language (random)"). Each language shows how many snippets it has at that level. The chosen language's snippets go into the game first and the rest is the usual random mix; a game always keeps at least one mobile and one config snippet, because the online scoreboard requires both. No language has ten snippets at one level yet, so a language game is never only that language. The picker is `assets/js/views/language.js`, and the rule is the `language` option of `buildGame` in `assets/js/engine.js`.
+
 ## What's new in v0.17.3
 
 - **Open every day.** Public games are no longer limited to Game Night: anyone can play a full game for the scoreboard on any day, any time. The community still plays together live on Sundays at 7pm. To limit play to certain days again, set `FRIDAY_ONLY` to `true` in `assets/js/gamenight.js`.

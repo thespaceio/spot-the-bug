@@ -4,7 +4,7 @@
 // version when online) and the saved copy is used only when offline.
 // VERSION and PRECACHE are kept up to date by scripts/update-sw.mjs
 // (npm test fails if they're out of date).
-const VERSION = /*VERSION*/ '0.17.3' /*END*/;
+const VERSION = /*VERSION*/ '0.18.0' /*END*/;
 const PRECACHE = /*PRECACHE*/ [
   './',
   './app.webmanifest',
@@ -40,6 +40,7 @@ const PRECACHE = /*PRECACHE*/ [
   './assets/js/views/exam.js',
   './assets/js/views/guide.js',
   './assets/js/views/home.js',
+  './assets/js/views/language.js',
   './assets/js/views/live.js',
   './assets/js/views/moderate.js',
   './assets/js/views/privacy.js',

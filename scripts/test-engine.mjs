@@ -200,4 +200,39 @@ for (const lvl of Object.values(LEVELS)) {
   assert.equal(new Set(many.map((r) => r.snippet.id)).size, 10);
 }
 
+// Choosing a language: it goes first, the game is still valid for the scoreboard, and random is unchanged.
+{
+  const { languagesAt } = await import('../assets/js/engine.js');
+  const all = [];
+  for (const lv of ['beginner', 'intermediate', 'advanced']) {
+    all.push(...JSON.parse(await readFile(new URL(`../data/snippets/${lv}.json`, import.meta.url), 'utf8')).snippets);
+  }
+  for (const level of Object.values(LEVELS)) {
+    const langs = languagesAt(all, level.id);
+    assert.ok(langs.length >= 2, `${level.id} has several languages`);
+    assert.deepEqual(langs.map((l) => l.count), langs.map((l) => l.count).sort((a, b) => b - a), 'most snippets first');
+    assert.equal(langs.reduce((n, l) => n + l.count, 0), all.filter((x) => x.difficulty === level.id).length);
+    for (const { id, count } of langs) {
+      for (const seed of [1, 2, 3]) {
+        const rounds = buildGame({ snippets: all, categories, level, rounds: 10, rng: makeRng(seed), language: id });
+        const ids = rounds.map((r) => r.snippet.id);
+        assert.equal(rounds.length, 10, `${level.id}/${id}: 10 rounds`);
+        assert.equal(new Set(ids).size, 10, `${level.id}/${id}: no repeats`);
+        assert.ok(rounds.some((r) => surfaceOf(r.snippet) === 'mobile') && rounds.some((r) => surfaceOf(r.snippet) === 'config'),
+          `${level.id}/${id}: still has mobile and config code (the scoreboard needs both)`);
+        const inLang = rounds.filter((r) => r.snippet.language === id).length;
+        // Up to 8 of 10 can be the chosen language: two slots are kept for mobile and config code.
+        assert.ok(inLang >= Math.min(count, 8), `${level.id}/${id}: ${inLang} of ${count} snippets in the game`);
+      }
+    }
+    // Random (no language) is the same game as before.
+    const a = buildGame({ snippets: all, categories, level, rounds: 10, rng: makeRng(9) }).map((r) => r.snippet.id);
+    const b = buildGame({ snippets: all, categories, level, rounds: 10, rng: makeRng(9), language: null }).map((r) => r.snippet.id);
+    assert.deepEqual(a, b);
+  }
+  // A language with no snippets at the level falls back to a normal game.
+  const none = buildGame({ snippets: all, categories, level: LEVELS.beginner, rounds: 10, rng: makeRng(4), language: 'cobol' });
+  assert.equal(none.length, 10);
+}
+
 console.log('Engine tests passed.');

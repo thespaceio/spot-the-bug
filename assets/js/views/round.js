@@ -6,6 +6,7 @@ import { h, $, $$, fmt, pop, reduceMotion, icon, fill } from '../dom.js';
 import { ctx, isOpen, category } from '../context.js';
 import { newGameId, recentSnippetIds, prefs } from '../storage.js';
 import { rankedSession, classSession } from '../online.js';
+import { pickLanguage } from './language.js';
 
 const game = {
   level: null,
@@ -34,8 +35,10 @@ let root = null;
 /** From a level card: start a fresh game. */
 export function startGame(levelId) {
   if (!isOpen()) { ctx.go('home'); return; }
-  if (offerTutorial(() => ctx.go('round', { level: levelId }))) return;
-  ctx.go('round', { level: levelId });
+  // Choose a language (or random) once the level is chosen; first-time players get the guided round offer before that.
+  const choose = () => pickLanguage(levelId, (language) => ctx.go('round', { level: levelId, language }));
+  if (offerTutorial(choose)) return;
+  choose();
 }
 
 // ---------- the guided first round ----------
@@ -126,10 +129,10 @@ export function startClassGame(info) {
   ctx.go('round', { classInfo: info });
 }
 
-export function renderRound(el, { level, classInfo, practice, flaws, skip, pack } = {}) {
+export function renderRound(el, { level, classInfo, practice, flaws, skip, pack, language } = {}) {
   root = el;
   if (classInfo) beginClass(classInfo);
-  else if (level || !game.rounds.length) begin(level || 'beginner', practice || null, { flaws, skip, pack });
+  else if (level || !game.rounds.length) begin(level || 'beginner', practice || null, { flaws, skip, pack, language });
   else renderCurrent();
   document.addEventListener('keydown', onKeys);
   document.addEventListener('visibilitychange', onHidden);
@@ -144,7 +147,7 @@ export function renderRound(el, { level, classInfo, practice, flaws, skip, pack 
   };
 }
 
-function begin(levelId, practice = null, { flaws = null, skip = [], pack = null } = {}) {
+function begin(levelId, practice = null, { flaws = null, skip = [], pack = null, language = null } = {}) {
   const lvl = LEVELS[levelId];
   game.level = lvl;
   game.classInfo = null;
@@ -164,7 +167,7 @@ function begin(levelId, practice = null, { flaws = null, skip = [], pack = null 
   }
   else if (practice) game.rounds = buildPractice({ ...args, surface: practice });
   else {
-    game.rounds = buildGame(args);
+    game.rounds = buildGame({ ...args, language });
     game.session = rankedSession(lvl.id, game.rounds.map((r) => r.snippet.id));
   }
   if (!game.rounds.length) {

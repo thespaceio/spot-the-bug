@@ -90,14 +90,26 @@ export function freshFirst(list, recent = [], rng = Math.random) {
   return shuffle(list, rng).sort((a, b) => age(b) - age(a));   // stable: ties stay shuffled
 }
 
+/** The languages a level has snippets in, most snippets first: [{ id, count }]. */
+export function languagesAt(snippets, levelId) {
+  const counts = new Map();
+  for (const s of snippets) if (s.difficulty === levelId) counts.set(s.language, (counts.get(s.language) || 0) + 1);
+  return [...counts].map(([id, count]) => ({ id, count }))
+    .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+}
+
 // A full game mixes the kinds of code: at least one mobile and one config
-// snippet whenever the level has them, then the rest, freshest first.
-export function buildGame({ snippets, categories, level, rounds, recent = [], rng = Math.random }) {
+// snippet whenever the level has them (the scoreboard requires it), then the
+// rest, freshest first. A chosen `language` comes first: all its snippets at
+// this level go in before anything else is added, and the rest stays random.
+export function buildGame({ snippets, categories, level, rounds, recent = [], rng = Math.random, language = null }) {
   const fresh = freshFirst(snippets.filter((s) => s.difficulty === level.id), recent, rng);
   // A team's own pack snippets (s.teamPack, only loaded on that team's link) come first until they've been played.
   const seen = new Set(recent);
   const newPack = (s) => Boolean(s.teamPack) && !seen.has(s.id);
-  const pool = [...fresh.filter(newPack), ...fresh.filter((s) => !newPack(s))];
+  const rest = fresh.filter((s) => !newPack(s));
+  const mine = language ? rest.filter((s) => s.language === language) : [];
+  const pool = [...fresh.filter(newPack), ...mine, ...rest.filter((s) => !mine.includes(s))];
   const picked = [];
   for (const surface of ['mobile', 'config']) {
     const first = pool.find((s) => surfaceOf(s) === surface && !picked.includes(s));

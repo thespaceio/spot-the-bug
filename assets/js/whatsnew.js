@@ -6,6 +6,15 @@ import { prefs } from './storage.js';
 
 export const RELEASES = [
   {
+    version: '0.18',
+    title: 'Pick your language',
+    items: [
+      'After you choose a level, you can now choose a language, such as Java, Python or Go, or leave it on random.',
+      'Your language comes first in the game. The rest is still a mix, and every game keeps some mobile and config code.',
+      'The game is open every day now, not only on Game Night.',
+    ],
+  },
+  {
     version: '0.17',
     title: 'For teams',
     items: [

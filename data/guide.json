@@ -30,6 +30,16 @@
           "fix": "Run the query with a read-only database user.",
           "why": "That limits damage but the attacker can still read every row. The query itself must stop treating input as SQL."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2023-34362",
+          "note": "MOVEit Transfer: SQL injection reached the database without signing in (exploited in 2023)."
+        },
+        {
+          "id": "CVE-2014-3704",
+          "note": "Drupal 7 core: SQL injection through the keys of a request array (Drupalgeddon)."
+        }
       ]
     },
     "xss": {
@@ -61,6 +71,12 @@
           "fix": "Check the text on the browser side before it's submitted.",
           "why": "Attackers send requests directly. Anything the browser checks can be skipped."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2020-11022",
+          "note": "jQuery before 3.5.0: .html() and .append() could run code from HTML that had been sanitised."
+        }
       ]
     },
     "access-control": {
@@ -91,6 +107,12 @@
         {
           "fix": "Require users to be signed in for this endpoint.",
           "why": "Being signed in proves who you are, not that the record is yours."
+        }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2023-22515",
+          "note": "Atlassian Confluence Data Center and Server: broken access control let outside attackers create administrator accounts."
         }
       ]
     },
@@ -185,6 +207,20 @@
           "fix": "Run the app as a user that can't read /etc/passwd.",
           "why": "It can still read everything the app can: other users' files, keys and config."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2021-41773",
+          "note": "Apache HTTP Server 2.4.49: path traversal let outsiders read files outside the web root."
+        },
+        {
+          "id": "CVE-2018-1002200",
+          "note": "plexus-archiver before 3.6.0: Zip Slip, archive entries could write outside the target folder."
+        },
+        {
+          "id": "CVE-2007-4559",
+          "note": "Python tarfile: extracting untrusted archives could write outside the target folder."
+        }
       ]
     },
     "ssrf": {
@@ -215,6 +251,12 @@
         {
           "fix": "Set a 5 second timeout on the request.",
           "why": "Timeouts limit slow requests. They don't stop fast ones to internal addresses."
+        }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2021-26855",
+          "note": "Microsoft Exchange (ProxyLogon): server side request forgery started a chain to remote code execution."
         }
       ]
     },
@@ -247,6 +289,12 @@
           "fix": "Only accept data under 256 KB.",
           "why": "Exploit payloads are tiny. Size limits don't help."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2017-18342",
+          "note": "PyYAML before 5.1: yaml.load() on untrusted YAML could run arbitrary code."
+        }
       ]
     },
     "input-validation": {
@@ -278,6 +326,12 @@
           "fix": "Log every transfer so you can find abuse later.",
           "why": "Logs help after the money is gone. The rule has to be enforced before."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2019-10744",
+          "note": "lodash before 4.17.12: defaultsDeep could change Object.prototype (prototype pollution)."
+        }
       ]
     },
     "verbose-errors": {
@@ -308,6 +362,12 @@
         {
           "fix": "Return status 200 so errors look like successes.",
           "why": "It hides problems from monitoring and still leaks whatever text is returned."
+        }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2021-3129",
+          "note": "Laravel with debug mode on: the Ignition debug page allowed remote code execution."
         }
       ]
     },
@@ -433,6 +493,12 @@
           "fix": "Rename the bridge to something hard to guess.",
           "why": "The name is in the app and in the page's JavaScript. Anyone can read it."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2012-6636",
+          "note": "Android before API 17: addJavascriptInterface let a page in a WebView run arbitrary Java methods."
+        }
       ]
     },
     "exported-component": {
@@ -557,6 +623,12 @@
           "fix": "Pin the action to a version tag like @v2.",
           "why": "Tags can be moved to new code. Only a full commit SHA is fixed."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2024-3094",
+          "note": "xz Utils 5.6.0 and later: malicious code was inserted into the upstream release tarballs."
+        }
       ]
     },
     "excess-privilege": {
@@ -650,6 +722,12 @@
           "fix": "Add a short delay before the debit.",
           "why": "Delays make the race window bigger, not smaller."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2016-5195",
+          "note": "Linux kernel (Dirty COW): a race condition in copy on write handling gave local users write access to read only memory."
+        }
       ]
     },
     "broken-auth": {
@@ -680,6 +758,16 @@
         {
           "fix": "Hide the error message so attackers don't know which part was wrong.",
           "why": "Nice to have, but guessing still works. Limits and verification are what stop it."
+        }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2022-1388",
+          "note": "F5 BIG-IP iControl REST: an authentication bypass let unauthenticated attackers run system commands."
+        },
+        {
+          "id": "CVE-2015-9235",
+          "note": "jsonwebtoken before 4.2.2: key confusion let attackers forge tokens signed with the public key."
         }
       ]
     },
@@ -743,6 +831,12 @@
           "fix": "Only allow the update for signed-in users.",
           "why": "The attacker is signed in. The problem is which fields they can write."
         }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2022-22965",
+          "note": "Spring Framework (Spring4Shell): request parameter data binding reached restricted functionality in the JVM."
+        }
       ]
     },
     "csrf": {
@@ -804,6 +898,16 @@
         {
           "fix": "Use a bigger, newer model.",
           "why": "Better models are harder to fool, not impossible. The tools still need permission checks."
+        }
+      ],
+      "cves": [
+        {
+          "id": "CVE-2023-29374",
+          "note": "LangChain LLMMathChain: prompt injection led to arbitrary code execution."
+        },
+        {
+          "id": "CVE-2024-5565",
+          "note": "Vanna.AI: prompt injection in the ask function led to remote code execution."
         }
       ]
     }

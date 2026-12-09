@@ -80,7 +80,7 @@ const VISUALS = {
 };
 
 const SLIDES = [
-  { tag: 'THE GAME', title: 'Can you spot the vulnerable line before the clock runs out?', sub: '120 short pieces of code, each with one security flaw. Three levels, one clock.', visual: 'game' },
+  { tag: 'THE GAME', title: 'Can you spot the vulnerable line before the clock runs out?', sub: '150 short pieces of code, each with one security flaw. Three levels, one clock.', visual: 'game' },
   { tag: 'MOBILE AND CLOUD', title: 'Not just the backend: apps and config too.', sub: 'Kotlin, Java and Flutter apps, Firebase rules, Dockerfiles, GitHub Actions and nginx. Every game mixes them in.', visual: 'kinds' },
   { tag: 'YOUR STACK', title: 'Java, C#, Go, TypeScript and more.', sub: 'Spring, ASP.NET Core, Go services, React and Node alongside Python and PHP, plus AI features that trust the model too much.', visual: 'stack' },
   { tag: 'FINTECH', title: 'This transfer endpoint looks fine. Is it?', sub: 'Negative amounts, missing ownership checks, leaked payment keys. The bugs that drain wallets hide in ordinary code.', visual: 'fintech' },

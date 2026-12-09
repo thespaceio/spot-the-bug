@@ -8,6 +8,13 @@ Each round shows a short piece of code with one security flaw: backend code, a m
 
 Live at **https://thespaceio.github.io/spot-the-bug/**
 
+## What's new in v0.19.0
+
+- **30 new snippets, so 150 in all, 50 per level** (`BEG/INT/ADV-041`..`050`): 94 backend, 26 mobile and 30 config. They fill the thinner languages (Go, C#, PHP, Dart, SQL, Android XML, Firebase rules, Dockerfile, nginx).
+- **CVE field.** A snippet can carry `cve: [{ "id": "CVE-2021-41773", "note": "..." }]`. The reveal screen and the live class screen show it as "Seen in the wild" with a link to NVD. The code is always our own; the CVE is a real public case of the same kind of mistake. 16 of the 30 new snippets have one, each checked against an official or vendor advisory. Snippets without a real match have none. `scripts/validate-snippets.mjs` checks the format.
+- **Flaw guide CVEs.** `data/guide.json` entries may have `cves`, shown on the guide as "Real CVEs of this kind".
+- The server answer key has all 150 public snippets.
+
 ## What's new in v0.18.0
 
 - **Pick your language.** After choosing a level, players choose a language (or "Any language (random)"). Each language shows how many snippets it has at that level. The chosen language's snippets go into the game first and the rest is the usual random mix; a game always keeps at least one mobile and one config snippet, because the online scoreboard requires both. No language has ten snippets at one level yet, so a language game is never only that language. The picker is `assets/js/views/language.js`, and the rule is the `language` option of `buildGame` in `assets/js/engine.js`.
@@ -131,10 +138,10 @@ Live at **https://thespaceio.github.io/spot-the-bug/**
 
 - Three levels, all open: Beginner, Intermediate and Advanced
 - 10 timed rounds per game, score, streaks and a per round breakdown
-- 120 original snippets, 40 per level, covering 26 vulnerability types (OWASP Top 10:2025, OWASP Mobile Top 10 and OWASP Top 10 for LLM applications):
-  - 78 backend snippets in JavaScript, TypeScript (Express, Prisma, React), Python (Flask, Django), PHP, Java (Spring, JPA), C# (ASP.NET Core) and Go
-  - 20 mobile app snippets in Kotlin, Java, Dart (Flutter) and Android manifest XML
-  - 22 config and cloud snippets: Firebase and Supabase rules, SQL, Dockerfiles, Docker Compose, GitHub Actions, Kubernetes, CloudFormation and nginx
+- 150 original snippets, 50 per level, covering 26 vulnerability types (OWASP Top 10:2025, OWASP Mobile Top 10 and OWASP Top 10 for LLM applications):
+  - 94 backend snippets in JavaScript, TypeScript (Express, Prisma, React), Python (Flask, Django), PHP, Java (Spring, JPA), C# (ASP.NET Core) and Go
+  - 26 mobile app snippets in Kotlin, Java, Dart (Flutter) and Android manifest XML
+  - 30 config and cloud snippets: Firebase and Supabase rules, SQL, Dockerfiles, Docker Compose, GitHub Actions, Kubernetes, CloudFormation and nginx
 - Every game mixes in at least one mobile and one config snippet; practise one kind on its own from the home page
 - Intermediate snippets include a partial defence (an allowlist, a filter, a role check, an env variable) that looks safe but misses the real flaw
 - Advanced snippets hide the flaw in code that looks finished: second order SQL injection, `javascript:` links that survive escaping, zip slip, a `startswith` URL check, `yaml.Loader`, a cumulative refund rule and a debug header

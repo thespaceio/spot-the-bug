@@ -9,6 +9,7 @@ import { LANGUAGE_LABEL } from '../highlight.js';
 import { category } from '../context.js';
 import { debrief } from './classroom.js';
 import { staticCode } from './round.js';
+import { cveBlock } from './cve.js';
 import { liveDot, segmented } from './board.js';
 import { qrSvg } from '../qr.js';
 
@@ -146,6 +147,6 @@ function snippetDebrief({ d, s }, back) {
         h('div', { class: 'panel-bar' }, h('span', { class: 'dot dot-green' }), h('span', { text: 'Fixed' })),
         staticCode(s.fix.code, s.language, new Set(s.fix.changedLines || []), 'is-fixed'))),
     h('div', { class: 'explain panel card' },
-      h('div', {}, h('h3', { text: "What's wrong" }), h('p', { text: s.explanation })),
+      h('div', {}, h('h3', { text: "What's wrong" }), h('p', { text: s.explanation }), cveBlock(s.cve)),
       h('div', {}, h('h3', { text: 'The fix' }), h('p', { text: s.fix.summary }))));
 }

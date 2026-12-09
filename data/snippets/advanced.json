@@ -639,7 +639,7 @@
       "vulnerableLine": 12,
       "acceptLines": [],
       "distractors": [],
-      "explanation": "Each refund is checked on its own: a whole number, above zero, no more than the payment. Nothing checks what was already refunded. An agent working with a customer refunds a ₦10,000 payment ten times at ₦10,000 and ₦100,000 lands on the card. The row lock stops two refunds racing, but the rule it protects is incomplete. Validation has to cover the business rule, not just the shape of one number.",
+      "explanation": "Each refund is checked on its own: a whole number, above zero, no more than the payment. Nothing checks what was already refunded. An agent working with a customer refunds a \u20a610,000 payment ten times at \u20a610,000 and \u20a6100,000 lands on the card. The row lock stops two refunds racing, but the rule it protects is incomplete. Validation has to cover the business rule, not just the shape of one number.",
       "fix": {
         "summary": "Inside the same locked transaction, add up the refunds already made and limit the new refund to what's left of the original payment.",
         "code": [
@@ -1583,7 +1583,7 @@
       "language": "go",
       "framework": "net/http",
       "title": "Launch promo with limited uses",
-      "context": "The first 500 customers to use code LAUNCH500 get ₦2,000 off. Redemptions are counted inside a database transaction.",
+      "context": "The first 500 customers to use code LAUNCH500 get \u20a62,000 off. Redemptions are counted inside a database transaction.",
       "category": "race-condition",
       "code": [
         "func (s *Store) Redeem(ctx context.Context, promoID, userID int64) error {",
@@ -2872,6 +2872,710 @@
       "lineNotes": {
         "8": "A protected environment for production secrets is good practice.",
         "10": "Pinned to a commit SHA, which is right."
+      }
+    },
+    {
+      "id": "ADV-041",
+      "difficulty": "advanced",
+      "language": "typescript",
+      "framework": "Node.js",
+      "title": "Save display preferences",
+      "context": "Customers save app preferences (theme, language, notification times) as JSON. The server merges the new values into the saved ones.",
+      "category": "input-validation",
+      "code": [
+        "export function merge(target: any, source: any): any {",
+        "  for (const key of Object.keys(source)) {",
+        "    if (source[key] && typeof source[key] === 'object') {",
+        "      if (!target[key]) target[key] = {};",
+        "      merge(target[key], source[key]);",
+        "    } else {",
+        "      target[key] = source[key];",
+        "    }",
+        "  }",
+        "  return target;",
+        "}",
+        "",
+        "export function applyPreferences(saved: any, body: string) {",
+        "  return merge(saved, JSON.parse(body));",
+        "}"
+      ],
+      "vulnerableLine": 5,
+      "acceptLines": [
+        7
+      ],
+      "distractors": [
+        "mass-assignment",
+        "deserialization",
+        "access-control"
+      ],
+      "explanation": "JSON.parse creates a real \"__proto__\" key, and Object.keys lists it. For {\"__proto__\": {\"isAdmin\": true}} the merge walks into Object.prototype itself and sets isAdmin there, so every object in the process now has isAdmin = true. One request changes behaviour for every user until the server restarts.",
+      "fix": {
+        "summary": "Skip the keys __proto__, constructor and prototype, or build the result on objects created with Object.create(null).",
+        "code": [
+          "const BLOCKED = new Set(['__proto__', 'constructor', 'prototype']);",
+          "",
+          "export function merge(target: any, source: any): any {",
+          "  for (const key of Object.keys(source)) {",
+          "    if (BLOCKED.has(key)) continue;",
+          "    if (source[key] && typeof source[key] === 'object') {",
+          "      if (!target[key]) target[key] = {};",
+          "      merge(target[key], source[key]);",
+          "    } else {",
+          "      target[key] = source[key];",
+          "    }",
+          "  }",
+          "  return target;",
+          "}",
+          "",
+          "export function applyPreferences(saved: any, body: string) {",
+          "  return merge(saved, JSON.parse(body));",
+          "}"
+        ],
+        "changedLines": [
+          1,
+          5
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2019-10744",
+          "note": "lodash before 4.17.12: defaultsDeep could add or change properties on Object.prototype (prototype pollution)."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "14": "Parsing JSON is safe on its own. The danger is what the merge does with the keys afterwards."
+      }
+    },
+    {
+      "id": "ADV-042",
+      "difficulty": "advanced",
+      "language": "javascript",
+      "framework": "jQuery",
+      "title": "Show customer comments on the dispute page",
+      "context": "Customers add comments to a dispute and agents read them on the same page. A developer wrote a quick filter to remove script tags.",
+      "category": "xss",
+      "code": [
+        "function renderComment(comment) {",
+        "  // strip script tags so a comment cannot run code",
+        "  const cleaned = comment.body.replace(/<script[\\s\\S]*?>[\\s\\S]*?<\\/script>/gi, '');",
+        "",
+        "  const item = $('<li class=\"comment\"></li>');",
+        "  item.append($('<strong></strong>').text(comment.author));",
+        "  item.append($('<div class=\"body\"></div>').html(cleaned));",
+        "",
+        "  $('#comments').append(item);",
+        "}"
+      ],
+      "vulnerableLine": 7,
+      "acceptLines": [
+        3
+      ],
+      "distractors": [
+        "input-validation",
+        "access-control",
+        "csrf"
+      ],
+      "explanation": "Removing <script> tags with a pattern is not sanitising. <img src=x onerror=...> and many other forms run code without a script tag, and the result is inserted as HTML. The author is added with .text() correctly, the body is not. An agent opening the dispute runs the attacker's code with their session.",
+      "fix": {
+        "summary": "Insert the body as text. If some formatting is needed, run it through a maintained sanitiser such as DOMPurify first and keep jQuery updated.",
+        "code": [
+          "function renderComment(comment) {",
+          "  const item = $('<li class=\"comment\"></li>');",
+          "  item.append($('<strong></strong>').text(comment.author));",
+          "  item.append($('<div class=\"body\"></div>').text(comment.body));",
+          "",
+          "  $('#comments').append(item);",
+          "}"
+        ],
+        "changedLines": [
+          4
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2020-11022",
+          "note": "jQuery before 3.5.0: .html() and .append() could run code from HTML that had already been sanitised."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "6": "Setting the author with .text() is exactly right. The body needs the same treatment."
+      }
+    },
+    {
+      "id": "ADV-043",
+      "difficulty": "advanced",
+      "surface": "config",
+      "language": "dockerfile",
+      "framework": "Docker",
+      "file": "Dockerfile",
+      "title": "Build image for the statement service",
+      "context": "The statement service builds PDFs. A developer added a helper tool to the final image using the vendor's one line installer.",
+      "category": "supply-chain",
+      "code": [
+        "FROM node:20-alpine AS build",
+        "WORKDIR /app",
+        "COPY package*.json ./",
+        "RUN npm ci",
+        "COPY . .",
+        "RUN npm run build",
+        "",
+        "FROM node:20-alpine",
+        "WORKDIR /app",
+        "RUN wget -qO- https://get.pdftools.example/install.sh | sh",
+        "COPY --from=build /app/dist ./dist",
+        "COPY --from=build /app/node_modules ./node_modules",
+        "USER node",
+        "CMD [\"node\", \"dist/server.js\"]"
+      ],
+      "vulnerableLine": 10,
+      "acceptLines": [],
+      "distractors": [
+        "secret-leak",
+        "excess-privilege",
+        "exposed-files"
+      ],
+      "explanation": "Whatever the server returns at build time is run as root with no check. If that site, its account or the connection is compromised, the attacker's code is built into the image your customers' statements are made in, and the next build may be different from the last.",
+      "fix": {
+        "summary": "Download a specific version, check it against a checksum you recorded, and only then install it.",
+        "code": [
+          "FROM node:20-alpine AS build",
+          "WORKDIR /app",
+          "COPY package*.json ./",
+          "RUN npm ci",
+          "COPY . .",
+          "RUN npm run build",
+          "",
+          "FROM node:20-alpine",
+          "WORKDIR /app",
+          "ARG PDFTOOLS_VERSION=2.3.1",
+          "ARG PDFTOOLS_SHA256",
+          "RUN wget -q https://get.pdftools.example/releases/pdftools-${PDFTOOLS_VERSION}.tar.gz \\",
+          " && echo \"${PDFTOOLS_SHA256}  pdftools-${PDFTOOLS_VERSION}.tar.gz\" | sha256sum -c - \\",
+          " && tar -xzf pdftools-${PDFTOOLS_VERSION}.tar.gz -C /usr/local",
+          "COPY --from=build /app/dist ./dist",
+          "COPY --from=build /app/node_modules ./node_modules",
+          "USER node",
+          "CMD [\"node\", \"dist/server.js\"]"
+        ],
+        "changedLines": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "13": "Running the final process as a normal user is good practice and limits what a compromise can do."
+      }
+    },
+    {
+      "id": "ADV-044",
+      "difficulty": "advanced",
+      "language": "csharp",
+      "framework": "ASP.NET Core",
+      "title": "First time setup page",
+      "context": "When the admin console is installed it shows a setup page where the first administrator is created. The page was meant for the first run only.",
+      "category": "access-control",
+      "code": [
+        "[ApiController]",
+        "[Route(\"setup\")]",
+        "public class SetupController : ControllerBase",
+        "{",
+        "    private readonly IAdminStore _admins;",
+        "    private readonly ISettings _settings;",
+        "",
+        "    public SetupController(IAdminStore admins, ISettings settings)",
+        "    {",
+        "        _admins = admins;",
+        "        _settings = settings;",
+        "    }",
+        "",
+        "    [HttpPost(\"create-admin\")]",
+        "    [AllowAnonymous]",
+        "    public async Task<IActionResult> CreateAdmin(CreateAdminRequest req)",
+        "    {",
+        "        await _admins.CreateAsync(req.Email, req.Password, \"Administrator\");",
+        "        _settings.Set(\"SetupComplete\", \"true\");",
+        "        return Ok();",
+        "    }",
+        "}"
+      ],
+      "vulnerableLine": 18,
+      "acceptLines": [
+        15
+      ],
+      "distractors": [
+        "broken-auth",
+        "mass-assignment",
+        "input-validation"
+      ],
+      "explanation": "The endpoint creates an administrator for anyone who calls it, even long after setup finished. Setting SetupComplete afterwards changes nothing because nothing ever checks it. A stranger can add themselves as admin on a live system.",
+      "fix": {
+        "summary": "Refuse the request once setup has completed, and ideally remove or disable the setup routes after installation.",
+        "code": [
+          "[ApiController]",
+          "[Route(\"setup\")]",
+          "public class SetupController : ControllerBase",
+          "{",
+          "    private readonly IAdminStore _admins;",
+          "    private readonly ISettings _settings;",
+          "",
+          "    public SetupController(IAdminStore admins, ISettings settings)",
+          "    {",
+          "        _admins = admins;",
+          "        _settings = settings;",
+          "    }",
+          "",
+          "    [HttpPost(\"create-admin\")]",
+          "    [AllowAnonymous]",
+          "    public async Task<IActionResult> CreateAdmin(CreateAdminRequest req)",
+          "    {",
+          "        if (_settings.Get(\"SetupComplete\") == \"true\") return NotFound();",
+          "        await _admins.CreateAsync(req.Email, req.Password, \"Administrator\");",
+          "        _settings.Set(\"SetupComplete\", \"true\");",
+          "        return Ok();",
+          "    }",
+          "}"
+        ],
+        "changedLines": [
+          18
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2023-22515",
+          "note": "Atlassian Confluence Data Center and Server: broken access control let outside attackers create administrator accounts."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "19": "Recording that setup finished is the right idea. It only helps if the endpoint reads it."
+      }
+    },
+    {
+      "id": "ADV-045",
+      "difficulty": "advanced",
+      "language": "go",
+      "framework": "net/http",
+      "title": "Internal API behind the gateway",
+      "context": "A gateway checks the session and adds an X-Auth-User header before passing requests to this service. The service port is also reachable from the office network.",
+      "category": "broken-auth",
+      "code": [
+        "func requireUser(next http.Handler) http.Handler {",
+        "    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {",
+        "        // The gateway sets X-Auth-User after it checks the session.",
+        "        user := r.Header.Get(\"X-Auth-User\")",
+        "        if user == \"\" {",
+        "            http.Error(w, \"unauthorised\", http.StatusUnauthorized)",
+        "            return",
+        "        }",
+        "        ctx := context.WithValue(r.Context(), userKey, user)",
+        "        next.ServeHTTP(w, r.WithContext(ctx))",
+        "    })",
+        "}"
+      ],
+      "vulnerableLine": 4,
+      "acceptLines": [
+        5
+      ],
+      "distractors": [
+        "access-control",
+        "input-validation",
+        "hardcoded-secret"
+      ],
+      "explanation": "Anyone who can reach the service directly can send X-Auth-User: admin themselves. Identity is decided by a header the client controls, with nothing to prove the gateway set it. This is the shape of several real authentication bypasses.",
+      "fix": {
+        "summary": "Have the gateway sign the header (for example an HMAC over the user and a timestamp), verify it here, and keep the service off every other network.",
+        "code": [
+          "func requireUser(next http.Handler) http.Handler {",
+          "    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {",
+          "        user := r.Header.Get(\"X-Auth-User\")",
+          "        sig := r.Header.Get(\"X-Auth-Signature\")",
+          "        if user == \"\" || !validSignature(user, sig) {",
+          "            http.Error(w, \"unauthorised\", http.StatusUnauthorized)",
+          "            return",
+          "        }",
+          "        ctx := context.WithValue(r.Context(), userKey, user)",
+          "        next.ServeHTTP(w, r.WithContext(ctx))",
+          "    })",
+          "}"
+        ],
+        "changedLines": [
+          4,
+          5
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2022-1388",
+          "note": "F5 BIG-IP iControl REST: an authentication bypass let unauthenticated attackers run system commands."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "6": "A short 401 is right. The message does not help an attacker."
+      }
+    },
+    {
+      "id": "ADV-046",
+      "difficulty": "advanced",
+      "surface": "mobile",
+      "language": "kotlin",
+      "framework": "Android",
+      "file": "app/src/main/java/ng/sparkpay/vault/VaultUnlock.kt",
+      "title": "Unlock the vault with a fingerprint",
+      "context": "Agents open a vault of customer documents with their fingerprint. Some phones have no fingerprint set up, so the developer added a fallback.",
+      "category": "broken-auth",
+      "code": [
+        "val prompt = BiometricPrompt(activity, executor, object : BiometricPrompt.AuthenticationCallback() {",
+        "",
+        "    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {",
+        "        openVault()",
+        "    }",
+        "",
+        "    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {",
+        "        if (errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS) {",
+        "            openVault()",
+        "        } else {",
+        "            showMessage(errString.toString())",
+        "        }",
+        "    }",
+        "})"
+      ],
+      "vulnerableLine": 9,
+      "acceptLines": [
+        8
+      ],
+      "distractors": [
+        "access-control",
+        "insecure-storage",
+        "exported-component"
+      ],
+      "explanation": "If the phone has no fingerprint enrolled, the vault opens with no check at all. Anyone holding the phone can use it, and an attacker can sometimes make the error happen on purpose. A missing factor must fall back to another check, not to access.",
+      "fix": {
+        "summary": "On that error ask for the device PIN or the app PIN instead of opening the vault.",
+        "code": [
+          "val prompt = BiometricPrompt(activity, executor, object : BiometricPrompt.AuthenticationCallback() {",
+          "",
+          "    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {",
+          "        openVault()",
+          "    }",
+          "",
+          "    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {",
+          "        if (errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS) {",
+          "            askForAppPin { openVault() }",
+          "        } else {",
+          "            showMessage(errString.toString())",
+          "        }",
+          "    }",
+          "})"
+        ],
+        "changedLines": [
+          9
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "11": "Showing the system message for other errors is normal. It is not opening anything."
+      }
+    },
+    {
+      "id": "ADV-047",
+      "difficulty": "advanced",
+      "surface": "config",
+      "language": "rules",
+      "framework": "Cloud Firestore",
+      "file": "firestore.rules",
+      "title": "Rules for user profiles and admin tools",
+      "context": "Each customer has a profile document with their name, language and a role field. Staff tools check that role to show admin screens.",
+      "category": "open-rules",
+      "code": [
+        "rules_version = '2';",
+        "service cloud.firestore {",
+        "  match /databases/{database}/documents {",
+        "",
+        "    match /users/{userId} {",
+        "      allow read: if request.auth != null && request.auth.uid == userId;",
+        "      allow create: if request.auth != null && request.auth.uid == userId;",
+        "      allow update: if request.auth != null && request.auth.uid == userId;",
+        "    }",
+        "",
+        "    match /adminTools/{doc} {",
+        "      allow read, write: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "vulnerableLine": 8,
+      "acceptLines": [
+        7
+      ],
+      "distractors": [
+        "access-control",
+        "mass-assignment",
+        "broken-auth"
+      ],
+      "explanation": "The rule checks who owns the profile, not what they change. A customer can update their own document and set role to admin, and then the adminTools rule lets them in. The same goes for creating the profile with role already set.",
+      "fix": {
+        "summary": "Pin the role on create and forbid changing it on update, or keep roles in a document that users cannot write.",
+        "code": [
+          "rules_version = '2';",
+          "service cloud.firestore {",
+          "  match /databases/{database}/documents {",
+          "",
+          "    match /users/{userId} {",
+          "      allow read: if request.auth != null && request.auth.uid == userId;",
+          "      allow create: if request.auth != null && request.auth.uid == userId",
+          "                    && request.resource.data.role == 'customer';",
+          "      allow update: if request.auth != null && request.auth.uid == userId",
+          "                    && request.resource.data.role == resource.data.role;",
+          "    }",
+          "",
+          "    match /adminTools/{doc} {",
+          "      allow read, write: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';",
+          "    }",
+          "  }",
+          "}"
+        ],
+        "changedLines": [
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "6": "Reading is limited to the profile owner, which is correct."
+      }
+    },
+    {
+      "id": "ADV-048",
+      "difficulty": "advanced",
+      "surface": "config",
+      "language": "nginx",
+      "framework": "nginx",
+      "file": "/etc/nginx/sites-enabled/www.conf",
+      "title": "Static files for the main site",
+      "context": "Static files live in /var/www/spark/static/. Everything else goes to the app. The config looks tidy and passed review.",
+      "category": "exposed-files",
+      "code": [
+        "server {",
+        "    listen 443 ssl;",
+        "    server_name www.sparkpay.example;",
+        "",
+        "    ssl_certificate     /etc/ssl/spark/www.pem;",
+        "    ssl_certificate_key /etc/ssl/spark/www.key;",
+        "",
+        "    location /static {",
+        "        alias /var/www/spark/static/;",
+        "        expires 7d;",
+        "    }",
+        "",
+        "    location / {",
+        "        proxy_pass http://127.0.0.1:3000;",
+        "    }",
+        "}"
+      ],
+      "vulnerableLine": 8,
+      "acceptLines": [
+        9
+      ],
+      "distractors": [
+        "open-rules",
+        "secret-leak",
+        "excess-privilege"
+      ],
+      "explanation": "The location has no trailing slash but the alias does. A request for /static../app.env matches the location, the leftover \"../app.env\" is appended to the alias, and nginx serves a file one folder above the static folder. This is a well known off by one slash mistake.",
+      "fix": {
+        "summary": "Make the location and the alias end the same way: location /static/ with alias /var/www/spark/static/.",
+        "code": [
+          "server {",
+          "    listen 443 ssl;",
+          "    server_name www.sparkpay.example;",
+          "",
+          "    ssl_certificate     /etc/ssl/spark/www.pem;",
+          "    ssl_certificate_key /etc/ssl/spark/www.key;",
+          "",
+          "    location /static/ {",
+          "        alias /var/www/spark/static/;",
+          "        expires 7d;",
+          "    }",
+          "",
+          "    location / {",
+          "        proxy_pass http://127.0.0.1:3000;",
+          "    }",
+          "}"
+        ],
+        "changedLines": [
+          8
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "10": "A seven day cache for static files is a normal performance setting."
+      }
+    },
+    {
+      "id": "ADV-049",
+      "difficulty": "advanced",
+      "surface": "mobile",
+      "language": "xml",
+      "framework": "Android",
+      "file": "app/src/main/res/xml/network_security_config.xml",
+      "title": "Network security config for the agent app",
+      "context": "The agent app talks only to the SparkPay API. A tester asked for a way to inspect traffic with a proxy tool, so the config was changed.",
+      "category": "insecure-transport",
+      "code": [
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+        "<network-security-config>",
+        "    <base-config cleartextTrafficPermitted=\"false\">",
+        "        <trust-anchors>",
+        "            <certificates src=\"system\" />",
+        "            <certificates src=\"user\" />",
+        "        </trust-anchors>",
+        "    </base-config>",
+        "    <domain-config>",
+        "        <domain includeSubdomains=\"true\">api.sparkpay.example</domain>",
+        "    </domain-config>",
+        "</network-security-config>"
+      ],
+      "vulnerableLine": 6,
+      "acceptLines": [],
+      "distractors": [
+        "insecure-storage",
+        "hardcoded-secret",
+        "exported-component"
+      ],
+      "explanation": "Trusting certificates the user installed means a proxy certificate on the phone is accepted for every HTTPS connection. Malware, a hostile work profile or a scammer who talks an agent into installing a certificate can then read and alter all of the app's traffic.",
+      "fix": {
+        "summary": "Trust only system certificates in release builds. If testers need a proxy, allow user certificates in a debug-only config.",
+        "code": [
+          "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+          "<network-security-config>",
+          "    <base-config cleartextTrafficPermitted=\"false\">",
+          "        <trust-anchors>",
+          "            <certificates src=\"system\" />",
+          "        </trust-anchors>",
+          "    </base-config>",
+          "    <domain-config>",
+          "        <domain includeSubdomains=\"true\">api.sparkpay.example</domain>",
+          "    </domain-config>",
+          "</network-security-config>"
+        ],
+        "changedLines": [
+          1
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "3": "Blocking plain http is the right default and is working here."
+      }
+    },
+    {
+      "id": "ADV-050",
+      "difficulty": "advanced",
+      "language": "csharp",
+      "framework": "ASP.NET Core MVC",
+      "title": "Change payout account",
+      "context": "Agents sign in with a cookie and can change the bank account their commission is paid to. The page posts a normal HTML form.",
+      "category": "csrf",
+      "code": [
+        "[Authorize]",
+        "public class PayoutController : Controller",
+        "{",
+        "    private readonly IPayoutService _payouts;",
+        "",
+        "    public PayoutController(IPayoutService payouts) => _payouts = payouts;",
+        "",
+        "    [HttpPost]",
+        "    public async Task<IActionResult> ChangeAccount(string accountNumber, string bankCode)",
+        "    {",
+        "        await _payouts.SetAccountAsync(User.GetAgentId(), accountNumber, bankCode);",
+        "        return RedirectToAction(\"Index\");",
+        "    }",
+        "}"
+      ],
+      "vulnerableLine": 8,
+      "acceptLines": [
+        9
+      ],
+      "distractors": [
+        "access-control",
+        "broken-auth",
+        "input-validation"
+      ],
+      "explanation": "The action trusts the sign in cookie alone. A hostile page the agent visits can silently post a form to this address, the browser attaches the cookie, and commission now goes to the attacker's account. Nothing proves the request came from the real page.",
+      "fix": {
+        "summary": "Require an anti forgery token on every state changing action, and set the session cookie to SameSite=Lax or Strict.",
+        "code": [
+          "[Authorize]",
+          "public class PayoutController : Controller",
+          "{",
+          "    private readonly IPayoutService _payouts;",
+          "",
+          "    public PayoutController(IPayoutService payouts) => _payouts = payouts;",
+          "",
+          "    [HttpPost]",
+          "    [ValidateAntiForgeryToken]",
+          "    public async Task<IActionResult> ChangeAccount(string accountNumber, string bankCode)",
+          "    {",
+          "        await _payouts.SetAccountAsync(User.GetAgentId(), accountNumber, bankCode);",
+          "        return RedirectToAction(\"Index\");",
+          "    }",
+          "}"
+        ],
+        "changedLines": [
+          9
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "1": "Requiring sign in is needed, but a signed in browser can still be tricked into sending the request."
       }
     }
   ]

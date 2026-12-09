@@ -6,6 +6,15 @@ import { prefs } from './storage.js';
 
 export const RELEASES = [
   {
+    version: '0.19',
+    title: '30 more challenges, and real CVEs',
+    items: [
+      '30 new snippets, so 150 in all: 50 per level, with more Go, C#, PHP, Dart, SQL, XML, Firebase rules, Dockerfile and nginx.',
+      'After each round, a "Seen in the wild" note names a real CVE that shows the same kind of mistake, with a link to the official record. Many snippets have none, and we never make one up.',
+      'The flaw guide now lists real CVEs for most flaw types.',
+    ],
+  },
+  {
     version: '0.18',
     title: 'Pick your language',
     items: [

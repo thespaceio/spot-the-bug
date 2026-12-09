@@ -6,6 +6,7 @@ import { ctx } from '../context.js';
 import { highlightLine } from '../highlight.js';
 import { segmented } from './board.js';
 import { startFlawPractice } from './round.js';
+import { cveBlock } from './cve.js';
 
 const KIND_ICON = { backend: 'code', mobile: 'phone', config: 'cloud' };
 const view = { kind: 'all' };
@@ -57,6 +58,7 @@ function card(c, i) {
     g.example ? h('div', { class: 'guide-example' },
       h('div', {}, h('p', { class: 'guide-ex-label' }, h('span', { class: 'dot dot-red' }), ' Vulnerable'), code(g.example.bad, 'is-bad')),
       h('div', {}, h('p', { class: 'guide-ex-label' }, h('span', { class: 'dot dot-green' }), ' Fixed'), code(g.example.good, 'is-good'))) : null,
+    cveBlock(g.cves, { heading: 'Real CVEs of this kind' }),
     g.decoys?.length ? h('details', { class: 'guide-decoys' },
       h('summary', { text: 'Fixes that look right but aren\'t' }),
       h('ul', {}, g.decoys.map((d) => h('li', {}, h('strong', { text: d.fix }), ' ', d.why)))) : null,

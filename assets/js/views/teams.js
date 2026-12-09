@@ -26,7 +26,7 @@ const FEATURES = [
   ['code', 'Snippets in your stack', 'Team packs: snippets written for your languages, frameworks and domain (for example Java and Spring for a payments company), mixed into your team\'s games and never shown to anyone else.'],
   ['shield', 'Certificates that can be checked', 'Developers earn the certificate by passing an exam at each level, from snippets they haven\'t seen in the game. Anyone can check a certificate online.'],
   ['screen', 'Live sessions', 'Run a class on the projector: everyone plays the same ten snippets, then go through the answers round by round.'],
-  ['flag', '26 flaw types, 120+ snippets', 'From the OWASP Top 10:2025, the OWASP Mobile Top 10 and the OWASP Top 10 for LLM apps, in backend code, mobile apps and cloud config.'],
+  ['flag', '26 flaw types, 150+ snippets', 'From the OWASP Top 10:2025, the OWASP Mobile Top 10 and the OWASP Top 10 for LLM apps, in backend code, mobile apps and cloud config.'],
 ];
 
 const STEPS = [

@@ -143,7 +143,7 @@ function titleStage(onPlay) {
     h('div', { class: 'stage-copy' },
       h('p', { class: 'eyebrow text-in', text: 'TH3 SPACEIO // SECURE CODE REVIEW' }),
       h('h1', { id: 'stage-title', class: 'stage-title' }, revealText('Spot the Bug', 150)),
-      h('p', { class: 'lead text-in', style: { '--d': '550ms' }, text: 'Find the vulnerable line before the clock runs out, name the flaw, then see the fix. Sixty original snippets across backend code, mobile apps and cloud config, from fintech transfers to school portals.' }),
+      h('p', { class: 'lead text-in', style: { '--d': '550ms' }, text: 'Find the vulnerable line before the clock runs out, name the flaw, then see the fix. 150 original snippets across backend code, mobile apps and cloud config, from fintech transfers to school portals.' }),
       h('div', { class: 'btn-row text-in', style: { '--d': '750ms' } },
         h('button', { type: 'button', class: 'btn btn-primary btn-lg', onclick: onPlay }, icon('play', 'icon icon-sm'), 'Play now'),
         h('button', { type: 'button', class: 'btn btn-ghost btn-lg', onclick: () => ctx.go('scoreboard') }, icon('trophy', 'icon icon-sm'), 'Scoreboard')),

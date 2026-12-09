@@ -7,6 +7,7 @@ import { ctx, isOpen, category } from '../context.js';
 import { newGameId, recentSnippetIds, prefs } from '../storage.js';
 import { rankedSession, classSession } from '../online.js';
 import { pickLanguage } from './language.js';
+import { cveBlock } from './cve.js';
 
 const game = {
   level: null,
@@ -641,7 +642,8 @@ function renderReveal(s) {
     h('div', { class: 'explain panel card rise-in' },
       h('div', {},
         h('h3', { text: "What's wrong" }),
-        h('p', { text: s.explanation })),
+        h('p', { text: s.explanation }),
+        cveBlock(s.cve)),
       h('div', { class: 'explain-side' }, question, fixPart),
       reportLink(s)),
     compare);

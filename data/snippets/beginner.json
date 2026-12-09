@@ -607,7 +607,7 @@
       "language": "php",
       "framework": "PHP",
       "title": "Wallet to wallet transfer",
-      "context": "The transfer endpoint of a Nigerian fintech app. Amounts are sent in kobo (100 kobo = ₦1).",
+      "context": "The transfer endpoint of a Nigerian fintech app. Amounts are sent in kobo (100 kobo = \u20a61).",
       "category": "input-validation",
       "code": [
         "<?php",
@@ -641,7 +641,7 @@
         "access-control",
         "verbose-errors"
       ],
-      "explanation": "The amount is cast to an integer and used without any range check. A transfer of -500000 kobo sails past the \"insufficient funds\" test, because a negative number is always smaller than the balance, and moveFunds then debits the sender by a negative amount: ₦5,000 moves out of the recipient's wallet into the attacker's. The balance check looks like validation but only guards one direction.",
+      "explanation": "The amount is cast to an integer and used without any range check. A transfer of -500000 kobo sails past the \"insufficient funds\" test, because a negative number is always smaller than the balance, and moveFunds then debits the sender by a negative amount: \u20a65,000 moves out of the recipient's wallet into the attacker's. The balance check looks like validation but only guards one direction.",
       "fix": {
         "summary": "Validate on the server before any money moves: a whole number of kobo within your minimum and maximum transfer limits, and a 10 digit NUBAN account number.",
         "code": [
@@ -1444,7 +1444,7 @@
       "language": "go",
       "framework": "net/http",
       "title": "Wallet withdrawal",
-      "context": "SparkPay customers withdraw from their wallet to a bank account. A customer with ₦10,000 can tap Withdraw on two phones at the same moment.",
+      "context": "SparkPay customers withdraw from their wallet to a bank account. A customer with \u20a610,000 can tap Withdraw on two phones at the same moment.",
       "category": "race-condition",
       "code": [
         "func (h *Handler) Withdraw(w http.ResponseWriter, r *http.Request) {",
@@ -1477,7 +1477,7 @@
         "access-control",
         "verbose-errors"
       ],
-      "explanation": "The balance is read, checked and written back in separate steps. Two withdrawals sent at the same moment both read ₦10,000, both pass the check, and both write ₦10,000 minus the amount: the customer is paid out twice but the balance only drops once.",
+      "explanation": "The balance is read, checked and written back in separate steps. Two withdrawals sent at the same moment both read \u20a610,000, both pass the check, and both write \u20a610,000 minus the amount: the customer is paid out twice but the balance only drops once.",
       "fix": {
         "summary": "Do the check and the change in one statement: subtract only WHERE the balance is still enough, and treat \"no row updated\" as insufficient funds.",
         "code": [
@@ -1550,7 +1550,7 @@
         "access-control",
         "mass-assignment"
       ],
-      "explanation": "A transaction doesn't stop two requests from reading the same unused voucher at the same time. Send ten redeem requests at once and several of them see isUsed() as false, credit the wallet, and only then mark it used: one ₦5,000 voucher becomes ₦50,000.",
+      "explanation": "A transaction doesn't stop two requests from reading the same unused voucher at the same time. Send ten redeem requests at once and several of them see isUsed() as false, credit the wallet, and only then mark it used: one \u20a65,000 voucher becomes \u20a650,000.",
       "fix": {
         "summary": "Claim the voucher with one atomic update (set used = true only where it is still unused) and credit the wallet only if that update changed a row.",
         "code": [
@@ -2222,7 +2222,7 @@
         "  const order = await orders.latestFor(customerId);",
         "  const reply = await chat([",
         "    { role: 'system', content: 'You are SparkPay Shop support. Reply in JSON: {\"text\": string, \"refundKobo\": number}.' },",
-        "    { role: 'user', content: `Order ${order.ref} (₦${order.totalKobo / 100}). Customer: ${message}` },",
+        "    { role: 'user', content: `Order ${order.ref} (\u20a6${order.totalKobo / 100}). Customer: ${message}` },",
         "  ]);",
         "  const { text, refundKobo } = JSON.parse(reply);",
         "  if (refundKobo > 0) {",
@@ -2251,7 +2251,7 @@
           "  const order = await orders.latestFor(customerId);",
           "  const reply = await chat([",
           "    { role: 'system', content: 'You are SparkPay Shop support. Reply in JSON: {\"text\": string, \"refundKobo\": number}.' },",
-          "    { role: 'user', content: `Order ${order.ref} (₦${order.totalKobo / 100}). Customer: ${message}` },",
+          "    { role: 'user', content: `Order ${order.ref} (\u20a6${order.totalKobo / 100}). Customer: ${message}` },",
           "  ]);",
           "  const { text, refundKobo } = JSON.parse(reply);",
           "  if (refundKobo > 0 && orders.isRefundable(order)) {",
@@ -2359,7 +2359,7 @@
         "  return (",
         "    <article className=\"review\">",
         "      <h3>{review.author}</h3>",
-        "      <p className=\"stars\">{'★'.repeat(review.rating)}</p>",
+        "      <p className=\"stars\">{'\u2605'.repeat(review.rating)}</p>",
         "      <div dangerouslySetInnerHTML={{ __html: review.text }} />",
         "    </article>",
         "  );",
@@ -2382,7 +2382,7 @@
           "  return (",
           "    <article className=\"review\">",
           "      <h3>{review.author}</h3>",
-          "      <p className=\"stars\">{'★'.repeat(review.rating)}</p>",
+          "      <p className=\"stars\">{'\u2605'.repeat(review.rating)}</p>",
           "      <p>{review.text}</p>",
           "    </article>",
           "  );",
@@ -2753,7 +2753,7 @@
         "exported-component",
         "hardcoded-secret"
       ],
-      "explanation": "checkServerTrusted does nothing, so every certificate is accepted, including one an attacker made on a café hotspot. They can read and change all the agent's traffic: sign-ins, PINs and transactions.",
+      "explanation": "checkServerTrusted does nothing, so every certificate is accepted, including one an attacker made on a caf\u00e9 hotspot. They can read and change all the agent's traffic: sign-ins, PINs and transactions.",
       "fix": {
         "summary": "Delete the custom trust manager and use OkHttp's default, which checks certificates properly. Fix the test server's certificate instead.",
         "code": [
@@ -2778,6 +2778,724 @@
       "version": 1,
       "lineNotes": {
         "9": "Asking for TLS is fine. What matters is which certificates are trusted."
+      }
+    },
+    {
+      "id": "BEG-041",
+      "difficulty": "beginner",
+      "language": "go",
+      "framework": "net/http",
+      "title": "Public asset download for the merchant portal",
+      "context": "Merchants download their branded receipt templates from /assets?file=logo.png. A developer wrote a tiny Go handler to serve files from the public folder.",
+      "category": "path-traversal",
+      "code": [
+        "package main",
+        "",
+        "import (",
+        "    \"net/http\"",
+        "    \"os\"",
+        "    \"path/filepath\"",
+        ")",
+        "",
+        "const publicDir = \"/srv/spark/public\"",
+        "",
+        "func serveAsset(w http.ResponseWriter, r *http.Request) {",
+        "    name := r.URL.Query().Get(\"file\")",
+        "    full := filepath.Join(publicDir, name)",
+        "    data, err := os.ReadFile(full)",
+        "    if err != nil {",
+        "        http.NotFound(w, r)",
+        "        return",
+        "    }",
+        "    w.Write(data)",
+        "}"
+      ],
+      "vulnerableLine": 13,
+      "acceptLines": [
+        12
+      ],
+      "distractors": [
+        "input-validation",
+        "access-control",
+        "exposed-files",
+        "verbose-errors"
+      ],
+      "explanation": "filepath.Join tidies the path but never stops it leaving publicDir. A request for ?file=../../../etc/passwd (or ../../app/.env) joins to a path outside the folder and the handler returns that file. Anyone on the internet can read configuration files and keys.",
+      "fix": {
+        "summary": "Reduce the name to its last part with filepath.Base so it can only ever point inside the public folder. Better still, serve the folder with http.FileServer.",
+        "code": [
+          "package main",
+          "",
+          "import (",
+          "    \"net/http\"",
+          "    \"os\"",
+          "    \"path/filepath\"",
+          ")",
+          "",
+          "const publicDir = \"/srv/spark/public\"",
+          "",
+          "func serveAsset(w http.ResponseWriter, r *http.Request) {",
+          "    name := filepath.Base(r.URL.Query().Get(\"file\"))",
+          "    full := filepath.Join(publicDir, name)",
+          "    data, err := os.ReadFile(full)",
+          "    if err != nil {",
+          "        http.NotFound(w, r)",
+          "        return",
+          "    }",
+          "    w.Write(data)",
+          "}"
+        ],
+        "changedLines": [
+          12
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2021-41773",
+          "note": "Apache HTTP Server 2.4.49: path traversal let outsiders read files outside the web root."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "16": "A plain 404 is fine here. It tells the caller nothing about the server."
+      }
+    },
+    {
+      "id": "BEG-042",
+      "difficulty": "beginner",
+      "language": "csharp",
+      "framework": "ASP.NET Core",
+      "title": "File owner lookup for the transfer portal",
+      "context": "Staff type a file name into the transfer portal to see who owns it. The lookup runs straight against SQL Server.",
+      "category": "sqli",
+      "code": [
+        "using Microsoft.Data.SqlClient;",
+        "",
+        "public class TransferLookup",
+        "{",
+        "    private readonly string _connectionString;",
+        "",
+        "    public TransferLookup(string connectionString) => _connectionString = connectionString;",
+        "",
+        "    public List<string> FindOwners(string fileName)",
+        "    {",
+        "        var owners = new List<string>();",
+        "        using var conn = new SqlConnection(_connectionString);",
+        "        conn.Open();",
+        "        var sql = \"SELECT Owner FROM Files WHERE Name = '\" + fileName + \"'\";",
+        "        using var cmd = new SqlCommand(sql, conn);",
+        "        using var reader = cmd.ExecuteReader();",
+        "        while (reader.Read()) owners.Add(reader.GetString(0));",
+        "        return owners;",
+        "    }",
+        "}"
+      ],
+      "vulnerableLine": 14,
+      "acceptLines": [],
+      "distractors": [
+        "input-validation",
+        "verbose-errors",
+        "access-control"
+      ],
+      "explanation": "The file name is pasted into the SQL text. A name like x' OR 1=1 -- returns every owner, and with a longer payload an attacker can read or change other tables. The database cannot tell the developer's SQL from the attacker's.",
+      "fix": {
+        "summary": "Keep the SQL fixed and pass the file name as a parameter.",
+        "code": [
+          "using Microsoft.Data.SqlClient;",
+          "",
+          "public class TransferLookup",
+          "{",
+          "    private readonly string _connectionString;",
+          "",
+          "    public TransferLookup(string connectionString) => _connectionString = connectionString;",
+          "",
+          "    public List<string> FindOwners(string fileName)",
+          "    {",
+          "        var owners = new List<string>();",
+          "        using var conn = new SqlConnection(_connectionString);",
+          "        conn.Open();",
+          "        using var cmd = new SqlCommand(\"SELECT Owner FROM Files WHERE Name = @name\", conn);",
+          "        cmd.Parameters.AddWithValue(\"@name\", fileName);",
+          "        using var reader = cmd.ExecuteReader();",
+          "        while (reader.Read()) owners.Add(reader.GetString(0));",
+          "        return owners;",
+          "    }",
+          "}"
+        ],
+        "changedLines": [
+          14,
+          15
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2023-34362",
+          "note": "MOVEit Transfer: SQL injection reached the database without signing in and was exploited in 2023."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "13": "Opening a connection is not the problem. The risk is in the text you send down it."
+      }
+    },
+    {
+      "id": "BEG-043",
+      "difficulty": "beginner",
+      "language": "php",
+      "framework": "Laravel",
+      "title": "App config for the support desk",
+      "context": "The support desk app went live last week. Its config file was copied from a developer laptop.",
+      "category": "verbose-errors",
+      "code": [
+        "<?php",
+        "",
+        "return [",
+        "    'name' => env('APP_NAME', 'SparkDesk'),",
+        "    'env' => env('APP_ENV', 'production'),",
+        "    'debug' => true,",
+        "    'url' => env('APP_URL', 'https://desk.sparkpay.example'),",
+        "    'timezone' => 'Africa/Lagos',",
+        "    'locale' => 'en',",
+        "    'key' => env('APP_KEY'),",
+        "    'cipher' => 'AES-256-CBC',",
+        "];"
+      ],
+      "vulnerableLine": 6,
+      "acceptLines": [],
+      "distractors": [
+        "hardcoded-secret",
+        "input-validation",
+        "logging-failures"
+      ],
+      "explanation": "With debug on, every error page shows stack traces, file paths, config values and environment details to whoever caused the error. Debug tooling has also been abused directly: attackers go looking for debug pages on live sites.",
+      "fix": {
+        "summary": "Read the flag from the environment and default to false, then set APP_DEBUG=false in production.",
+        "code": [
+          "<?php",
+          "",
+          "return [",
+          "    'name' => env('APP_NAME', 'SparkDesk'),",
+          "    'env' => env('APP_ENV', 'production'),",
+          "    'debug' => (bool) env('APP_DEBUG', false),",
+          "    'url' => env('APP_URL', 'https://desk.sparkpay.example'),",
+          "    'timezone' => 'Africa/Lagos',",
+          "    'locale' => 'en',",
+          "    'key' => env('APP_KEY'),",
+          "    'cipher' => 'AES-256-CBC',",
+          "];"
+        ],
+        "changedLines": [
+          6
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2021-3129",
+          "note": "Laravel with debug mode on: the Ignition debug page allowed remote code execution."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "11": "AES-256-CBC is a normal choice here. The key is read from the environment, not written in the file."
+      }
+    },
+    {
+      "id": "BEG-044",
+      "difficulty": "beginner",
+      "language": "python",
+      "framework": "Flask",
+      "title": "Import settings from a YAML file",
+      "context": "Admins can upload a YAML file to copy settings from one branch to another.",
+      "category": "deserialization",
+      "code": [
+        "import yaml",
+        "from flask import Flask, request, jsonify",
+        "",
+        "app = Flask(__name__)",
+        "",
+        "",
+        "@app.post(\"/api/import-settings\")",
+        "def import_settings():",
+        "    raw = request.get_data(as_text=True)",
+        "    settings = yaml.load(raw, Loader=yaml.Loader)",
+        "    if not isinstance(settings, dict):",
+        "        return jsonify(error=\"Expected a mapping\"), 400",
+        "    save_settings(request.args[\"tenant\"], settings)",
+        "    return jsonify(ok=True)"
+      ],
+      "vulnerableLine": 10,
+      "acceptLines": [],
+      "distractors": [
+        "input-validation",
+        "mass-assignment",
+        "access-control"
+      ],
+      "explanation": "yaml.Loader can build any Python object from tags in the file, including ones that run commands while loading. The isinstance check happens after the damage is done. An uploaded file such as !!python/object/apply:os.system [\"...\"] runs on the server.",
+      "fix": {
+        "summary": "Use yaml.safe_load, which only builds plain data (dicts, lists, strings, numbers).",
+        "code": [
+          "import yaml",
+          "from flask import Flask, request, jsonify",
+          "",
+          "app = Flask(__name__)",
+          "",
+          "",
+          "@app.post(\"/api/import-settings\")",
+          "def import_settings():",
+          "    raw = request.get_data(as_text=True)",
+          "    settings = yaml.safe_load(raw)",
+          "    if not isinstance(settings, dict):",
+          "        return jsonify(error=\"Expected a mapping\"), 400",
+          "    save_settings(request.args[\"tenant\"], settings)",
+          "    return jsonify(ok=True)"
+        ],
+        "changedLines": [
+          10
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2017-18342",
+          "note": "PyYAML before 5.1: yaml.load() on untrusted YAML could run arbitrary code."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "11": "Checking the type is good practice, but it runs after loading finished, so it cannot stop code in the file."
+      }
+    },
+    {
+      "id": "BEG-045",
+      "difficulty": "beginner",
+      "surface": "mobile",
+      "language": "kotlin",
+      "framework": "Android",
+      "file": "app/src/main/java/ng/sparkpay/help/ChatSupportActivity.kt",
+      "title": "Chat support screen",
+      "context": "The agent app has a chat support screen that loads a page into a WebView. A deep link can pass the page address.",
+      "category": "unsafe-webview",
+      "code": [
+        "class ChatSupportActivity : AppCompatActivity() {",
+        "",
+        "    private lateinit var web: WebView",
+        "",
+        "    override fun onCreate(savedInstanceState: Bundle?) {",
+        "        super.onCreate(savedInstanceState)",
+        "        web = WebView(this)",
+        "        setContentView(web)",
+        "        web.settings.javaScriptEnabled = true",
+        "        web.addJavascriptInterface(DeviceBridge(this), \"Device\")",
+        "        web.loadUrl(intent.getStringExtra(\"url\") ?: \"https://help.sparkpay.example/chat\")",
+        "    }",
+        "}"
+      ],
+      "vulnerableLine": 10,
+      "acceptLines": [
+        11
+      ],
+      "distractors": [
+        "exported-component",
+        "insecure-transport",
+        "input-validation"
+      ],
+      "explanation": "The bridge hands the page native code (DeviceBridge) and the address comes from a deep link, so any website can be loaded into the screen. Its JavaScript can then call the bridge, and on old Android versions even reach other Java objects through reflection.",
+      "fix": {
+        "summary": "Load only your own https address, and do not expose a bridge to pages you do not control.",
+        "code": [
+          "class ChatSupportActivity : AppCompatActivity() {",
+          "",
+          "    private lateinit var web: WebView",
+          "",
+          "    override fun onCreate(savedInstanceState: Bundle?) {",
+          "        super.onCreate(savedInstanceState)",
+          "        web = WebView(this)",
+          "        setContentView(web)",
+          "        web.settings.javaScriptEnabled = true",
+          "        val requested = intent.getStringExtra(\"url\")",
+          "        val safe = requested?.takeIf { Uri.parse(it).host == \"help.sparkpay.example\" }",
+          "        web.loadUrl(safe ?: \"https://help.sparkpay.example/chat\")",
+          "    }",
+          "}"
+        ],
+        "changedLines": [
+          10,
+          11,
+          12
+        ]
+      },
+      "cve": [
+        {
+          "id": "CVE-2012-6636",
+          "note": "Android before API 17: addJavascriptInterface let a page in a WebView run arbitrary Java methods."
+        }
+      ],
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "9": "JavaScript is needed for a chat page. The danger is who can load a page and what it can reach."
+      }
+    },
+    {
+      "id": "BEG-046",
+      "difficulty": "beginner",
+      "surface": "config",
+      "language": "sql",
+      "framework": "PostgreSQL",
+      "file": "db/init/01_roles.sql",
+      "title": "Database roles for the new environment",
+      "context": "A developer wrote the first setup script for the staging database. It is committed with the rest of the project.",
+      "category": "hardcoded-secret",
+      "code": [
+        "-- db/init/01_roles.sql",
+        "-- Roles for the payments API and the reporting job",
+        "",
+        "create role payments_api login password 'Spark-Staging-2026!';",
+        "grant connect on database sparkpay to payments_api;",
+        "grant usage on schema public to payments_api;",
+        "grant select, insert, update on all tables in schema public to payments_api;",
+        "",
+        "create role reporting login;",
+        "grant select on all tables in schema public to reporting;"
+      ],
+      "vulnerableLine": 4,
+      "acceptLines": [],
+      "distractors": [
+        "secret-leak",
+        "excess-privilege",
+        "open-rules"
+      ],
+      "explanation": "The password is written in a file that is committed to the repository. Everyone who can read the repo can sign in as payments_api, and the same password tends to be copied into production later. Removing the line from the file does not remove it from git history.",
+      "fix": {
+        "summary": "Take the password from an environment variable or secret store when the script runs (here a psql variable), and rotate the old one.",
+        "code": [
+          "-- db/init/01_roles.sql",
+          "-- Roles for the payments API and the reporting job",
+          "-- Run with: psql -v api_password=\"$API_DB_PASSWORD\" -f 01_roles.sql",
+          "",
+          "create role payments_api login password :'api_password';",
+          "grant connect on database sparkpay to payments_api;",
+          "grant usage on schema public to payments_api;",
+          "grant select, insert, update on all tables in schema public to payments_api;",
+          "",
+          "create role reporting login;",
+          "grant select on all tables in schema public to reporting;"
+        ],
+        "changedLines": [
+          3,
+          5
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "9": "No password is stored here. Access is limited to read only, which is a sensible start."
+      }
+    },
+    {
+      "id": "BEG-047",
+      "difficulty": "beginner",
+      "surface": "mobile",
+      "language": "xml",
+      "framework": "Android",
+      "file": "app/src/main/AndroidManifest.xml",
+      "title": "App manifest for the agent app",
+      "context": "The agent app keeps a signed-in session and recent transactions on the phone. This is the manifest from the release build.",
+      "category": "insecure-storage",
+      "code": [
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">",
+        "",
+        "    <uses-permission android:name=\"android.permission.INTERNET\" />",
+        "",
+        "    <application",
+        "        android:name=\".SparkApp\"",
+        "        android:label=\"SparkPay Agent\"",
+        "        android:icon=\"@mipmap/ic_launcher\"",
+        "        android:allowBackup=\"true\"",
+        "        android:theme=\"@style/Theme.Spark\">",
+        "",
+        "        <activity android:name=\".MainActivity\" android:exported=\"true\">",
+        "            <intent-filter>",
+        "                <action android:name=\"android.intent.action.MAIN\" />",
+        "                <category android:name=\"android.intent.category.LAUNCHER\" />",
+        "            </intent-filter>",
+        "        </activity>",
+        "    </application>",
+        "</manifest>"
+      ],
+      "vulnerableLine": 9,
+      "acceptLines": [],
+      "distractors": [
+        "exported-component",
+        "insecure-transport",
+        "hardcoded-secret"
+      ],
+      "explanation": "With allowBackup on, anyone with the phone and a cable (or a cloud backup of it) can copy the app's private data, including saved sessions and cached transactions, onto another computer.",
+      "fix": {
+        "summary": "Turn backups off for an app that holds financial data, or exclude the sensitive files with data extraction rules.",
+        "code": [
+          "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">",
+          "",
+          "    <uses-permission android:name=\"android.permission.INTERNET\" />",
+          "",
+          "    <application",
+          "        android:name=\".SparkApp\"",
+          "        android:label=\"SparkPay Agent\"",
+          "        android:icon=\"@mipmap/ic_launcher\"",
+          "        android:allowBackup=\"false\"",
+          "        android:theme=\"@style/Theme.Spark\">",
+          "",
+          "        <activity android:name=\".MainActivity\" android:exported=\"true\">",
+          "            <intent-filter>",
+          "                <action android:name=\"android.intent.action.MAIN\" />",
+          "                <category android:name=\"android.intent.category.LAUNCHER\" />",
+          "            </intent-filter>",
+          "        </activity>",
+          "    </application>",
+          "</manifest>"
+        ],
+        "changedLines": [
+          9
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "12": "The launcher activity has to be exported, or the app could not be opened from the home screen."
+      }
+    },
+    {
+      "id": "BEG-048",
+      "difficulty": "beginner",
+      "surface": "config",
+      "language": "rules",
+      "framework": "Firebase Storage",
+      "file": "storage.rules",
+      "title": "Storage rules for receipt uploads",
+      "context": "Customers upload photos of receipts for disputed payments. A developer added a catch all rule to get the upload working in a hurry.",
+      "category": "open-rules",
+      "code": [
+        "rules_version = '2';",
+        "service firebase.storage {",
+        "  match /b/{bucket}/o {",
+        "",
+        "    match /receipts/{userId}/{file} {",
+        "      allow read: if request.auth != null && request.auth.uid == userId;",
+        "      allow write: if request.auth != null && request.auth.uid == userId;",
+        "    }",
+        "",
+        "    match /{allPaths=**} {",
+        "      allow read, write: if true;",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "vulnerableLine": 11,
+      "acceptLines": [],
+      "distractors": [
+        "access-control",
+        "exposed-files",
+        "secret-leak"
+      ],
+      "explanation": "The catch all rule matches every file in the bucket and allows anyone, signed in or not, to read, replace or delete it. It overrides the careful receipts rule, because a request is allowed if any matching rule allows it.",
+      "fix": {
+        "summary": "Delete the catch all rule. Files that no rule mentions are denied by default.",
+        "code": [
+          "rules_version = '2';",
+          "service firebase.storage {",
+          "  match /b/{bucket}/o {",
+          "",
+          "    match /receipts/{userId}/{file} {",
+          "      allow read: if request.auth != null && request.auth.uid == userId;",
+          "      allow write: if request.auth != null && request.auth.uid == userId;",
+          "    }",
+          "  }",
+          "}"
+        ],
+        "changedLines": [
+          1
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "7": "This ties each folder to its owner, which is exactly the right idea."
+      }
+    },
+    {
+      "id": "BEG-049",
+      "difficulty": "beginner",
+      "surface": "config",
+      "language": "nginx",
+      "framework": "nginx",
+      "file": "/etc/nginx/sites-enabled/admin.conf",
+      "title": "Backups folder on the admin host",
+      "context": "The finance team asked for an easy way to fetch the nightly exports from a browser.",
+      "category": "exposed-files",
+      "code": [
+        "server {",
+        "    listen 443 ssl;",
+        "    server_name admin.sparkpay.example;",
+        "",
+        "    ssl_certificate     /etc/ssl/spark/admin.pem;",
+        "    ssl_certificate_key /etc/ssl/spark/admin.key;",
+        "",
+        "    location /backups/ {",
+        "        alias /var/backups/sparkpay/;",
+        "        autoindex on;",
+        "    }",
+        "",
+        "    location / {",
+        "        proxy_pass http://127.0.0.1:3000;",
+        "    }",
+        "}"
+      ],
+      "vulnerableLine": 10,
+      "acceptLines": [
+        9
+      ],
+      "distractors": [
+        "access-control",
+        "open-rules",
+        "secret-leak"
+      ],
+      "explanation": "This publishes a browsable list of every database export and file in the backups folder to anyone who finds the address, with no sign in. Backups hold the whole database, so one visit is a full breach.",
+      "fix": {
+        "summary": "Do not serve backups over the web. Move them to private storage, or at least require authentication and turn the listing off.",
+        "code": [
+          "server {",
+          "    listen 443 ssl;",
+          "    server_name admin.sparkpay.example;",
+          "",
+          "    ssl_certificate     /etc/ssl/spark/admin.pem;",
+          "    ssl_certificate_key /etc/ssl/spark/admin.key;",
+          "",
+          "    location /backups/ {",
+          "        auth_basic           \"Finance only\";",
+          "        auth_basic_user_file /etc/nginx/finance.htpasswd;",
+          "        alias /var/backups/sparkpay/;",
+          "        autoindex off;",
+          "    }",
+          "",
+          "    location / {",
+          "        proxy_pass http://127.0.0.1:3000;",
+          "    }",
+          "}"
+        ],
+        "changedLines": [
+          9,
+          10,
+          12
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "6": "The private key path is only a path. Keep the file itself readable by root only."
+      }
+    },
+    {
+      "id": "BEG-050",
+      "difficulty": "beginner",
+      "surface": "mobile",
+      "language": "dart",
+      "framework": "Flutter",
+      "file": "lib/services/session_store.dart",
+      "title": "Remember the signed-in agent",
+      "context": "To save agents from typing their details again, the app remembers the session and the transaction PIN.",
+      "category": "insecure-storage",
+      "code": [
+        "import 'package:shared_preferences/shared_preferences.dart';",
+        "",
+        "class SessionStore {",
+        "  static const _tokenKey = 'auth_token';",
+        "  static const _pinKey = 'transaction_pin';",
+        "",
+        "  Future<void> save(String token, String pin) async {",
+        "    final prefs = await SharedPreferences.getInstance();",
+        "    await prefs.setString(_tokenKey, token);",
+        "    await prefs.setString(_pinKey, pin);",
+        "  }",
+        "",
+        "  Future<String?> token() async {",
+        "    final prefs = await SharedPreferences.getInstance();",
+        "    return prefs.getString(_tokenKey);",
+        "  }",
+        "}"
+      ],
+      "vulnerableLine": 10,
+      "acceptLines": [
+        9
+      ],
+      "distractors": [
+        "hardcoded-secret",
+        "sensitive-logging",
+        "insecure-transport"
+      ],
+      "explanation": "SharedPreferences writes plain text to a file in the app folder. On a rooted phone, or from a backup, the PIN can be read as is, and so can the token. Remembering a PIN at all defeats the reason for having one.",
+      "fix": {
+        "summary": "Do not store the PIN. Keep the token in the platform keystore with flutter_secure_storage.",
+        "code": [
+          "import 'package:flutter_secure_storage/flutter_secure_storage.dart';",
+          "",
+          "class SessionStore {",
+          "  static const _tokenKey = 'auth_token';",
+          "  final _storage = const FlutterSecureStorage();",
+          "",
+          "  Future<void> save(String token) async {",
+          "    await _storage.write(key: _tokenKey, value: token);",
+          "  }",
+          "",
+          "  Future<String?> token() async {",
+          "    return _storage.read(key: _tokenKey);",
+          "  }",
+          "}"
+        ],
+        "changedLines": [
+          1,
+          5,
+          7,
+          8,
+          12
+        ]
+      },
+      "tags": [
+        "fintech"
+      ],
+      "author": "Th3 SpaceIO",
+      "version": 1,
+      "lineNotes": {
+        "5": "A constant holding a key name is not the secret. The value stored under it is."
       }
     }
   ]

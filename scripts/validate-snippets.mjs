@@ -116,6 +116,14 @@ for (const pack of sources) {
       if (JSON.stringify(fix.code) === JSON.stringify(code)) fail(id, 'fix.code is identical to code');
       if (fix.code.includes(code[s.vulnerableLine - 1])) warn(id, 'the vulnerable line still appears unchanged in the fix');
     }
+    // cve: real public CVEs showing the same kind of mistake (optional, never invented).
+    if (s.cve !== undefined) {
+      if (!Array.isArray(s.cve) || !s.cve.length || s.cve.length > 3) fail(id, 'cve must be a list of 1 to 3 entries');
+      else for (const c of s.cve) {
+        if (!/^CVE-\d{4}-\d{4,}$/.test(c?.id || '')) fail(id, `cve id "${c?.id}" must look like CVE-2021-41773`);
+        if (!isText(c?.note, 15) || c.note.length > 160) fail(id, `cve ${c?.id} needs a note of 15 to 160 characters`);
+      }
+    }
     // lineNotes: why a tempting wrong line is fine, keyed by line number. Never on an answer line.
     if (s.lineNotes !== undefined) {
       if (typeof s.lineNotes !== 'object' || Array.isArray(s.lineNotes)) fail(id, 'lineNotes must be an object of line number to text');
@@ -137,6 +145,9 @@ for (const id of categoryIds) {
   if (!Array.isArray(g.signs) || g.signs.length < 2) fail(id, 'guide needs at least 2 signs');
   if (!Array.isArray(g.fixes) || g.fixes.length < 2) fail(id, 'guide needs at least 2 fixes');
   if (!g.example?.bad || !g.example?.good || !g.example?.language) fail(id, 'guide example needs language, bad and good');
+  for (const c of g.cves || []) {
+    if (!/^CVE-\d{4}-\d{4,}$/.test(c?.id || '') || !isText(c?.note, 15)) fail(id, `guide cve "${c?.id}" needs a valid id and a note`);
+  }
   if (!Array.isArray(g.decoys) || g.decoys.length < 2 || g.decoys.some((d) => !isText(d.fix, 15) || !isText(d.why, 20))) fail(id, 'guide needs at least 2 wrong fixes, each with why');
 }
 for (const id of Object.keys(guide.flaws || {})) if (!categoryIds.has(id)) fail(id, 'in data/guide.json but not a flaw type');

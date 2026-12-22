@@ -2,7 +2,7 @@
 
 export const APP = {
   name: 'Spot the Bug',
-  version: '0.19.2',
+  version: '0.19.3',
   org: 'Th3 SpaceIO',
   tagline: 'LEARN. BUILD. SECURE.',
   sister: { name: 'LureLens', url: 'https://thespaceio.github.io/LureLens/' },

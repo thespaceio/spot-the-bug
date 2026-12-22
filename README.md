@@ -14,7 +14,7 @@ Live at **https://thespaceio.github.io/spot-the-bug/**
 
 ## What's new in v0.19.1
 
-- **Built by Faith Alabi.** The About page has a "Built by" section with a short profile and a link to her LinkedIn, and the footer credits her too. The name and link live in `assets/js/config.js` (`BUILDER_NAME`, `BUILDER_LINKEDIN`).
+- **Built by Faith Alabi.** The About page has a "Built by" section with a short profile and a link to his LinkedIn, and the footer credits him too. The name and link live in `assets/js/config.js` (`BUILDER_NAME`, `BUILDER_LINKEDIN`).
 
 ## What's new in v0.19.0
 

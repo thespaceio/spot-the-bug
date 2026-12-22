@@ -8,6 +8,10 @@ Each round shows a short piece of code with one security flaw: backend code, a m
 
 Live at **https://thespaceio.github.io/spot-the-bug/**
 
+## What's new in v0.19.1
+
+- **Built by Faith Alabi.** The About page has a "Built by" section with a short profile and a link to her LinkedIn, and the footer credits her too. The name and link live in `assets/js/config.js` (`BUILDER_NAME`, `BUILDER_LINKEDIN`).
+
 ## What's new in v0.19.0
 
 - **30 new snippets, so 150 in all, 50 per level** (`BEG/INT/ADV-041`..`050`): 94 backend, 26 mobile and 30 config. They fill the thinner languages (Go, C#, PHP, Dart, SQL, Android XML, Firebase rules, Dockerfile, nginx).

@@ -2,7 +2,7 @@
 
 export const APP = {
   name: 'Spot the Bug',
-  version: '0.19.0',
+  version: '0.19.1',
   org: 'Th3 SpaceIO',
   tagline: 'LEARN. BUILD. SECURE.',
   sister: { name: 'LureLens', url: 'https://thespaceio.github.io/LureLens/' },
@@ -70,4 +70,6 @@ export const ONLINE = {
 // Public links and contacts.
 export const SITE_URL = 'https://thespaceio.github.io/spot-the-bug/';
 export const CONTACT_EMAIL = 'th3officialspaceio@gmail.com';
+export const BUILDER_NAME = 'Faith Alabi';
+export const BUILDER_LINKEDIN = 'https://www.linkedin.com/in/faith-alabi-900176380';
 export const REPO_URL = 'https://github.com/thespaceio/spot-the-bug';

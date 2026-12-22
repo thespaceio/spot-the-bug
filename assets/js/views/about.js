@@ -1,5 +1,5 @@
 // About: what the game is, who made it, the version and useful links.
-import { APP, LEVELS, CONTACT_EMAIL, REPO_URL } from '../config.js';
+import { APP, LEVELS, CONTACT_EMAIL, REPO_URL, BUILDER_NAME, BUILDER_LINKEDIN } from '../config.js';
 import { h, icon, pageHead } from '../dom.js';
 import { ctx } from '../context.js';
 
@@ -22,6 +22,12 @@ export function renderAbout(root) {
         h('h2', { text: 'What you\'ll learn' }),
         h('ul', { class: 'chip-list' }, categories.map((c) => h('li', { class: 'chip', title: c.owasp, text: c.name }))),
         h('p', { class: 'muted', text: 'Mapped to the OWASP Top 10:2025. Every snippet is original training code, deliberately vulnerable. Don\'t deploy it.' })),
+      h('section', { class: 'panel card' },
+        h('h2', { text: `Built by ${BUILDER_NAME}` }),
+        h('p', { text: `Spot the Bug was designed and built by ${BUILDER_NAME}, founder of Th3 SpaceIO. She is a cybersecurity consultant and instructor, and an Electrical and Electronics Engineering student at the University of Ilorin, based in Lagos, Nigeria.` }),
+        h('p', { text: 'She built this game to make secure coding practice something you can do in ten minutes, in code that looks like the code people really write.' }),
+        h('div', { class: 'link-list' },
+          h('a', { class: 'link-btn', href: BUILDER_LINKEDIN, target: '_blank', rel: 'noopener noreferrer' }, icon('link', 'icon icon-sm'), `${BUILDER_NAME} on LinkedIn`))),
       h('section', { class: 'panel card' },
         h('h2', { text: 'Made by Th3 SpaceIO' }),
         h('p', { text: 'Th3 SpaceIO is a cybersecurity and AI education community in Lagos, Nigeria. LEARN. BUILD. SECURE.' }),

@@ -113,7 +113,7 @@ def code_card(lines, file, lang, flaw_lock=True, tag=None, tag_ok=False, dimmed=
     return (f'<div class="code{" dimmed" if dimmed else ""}"><div class="bar"><i></i><i></i><i></i><span>{file}</span><b>{lang}</b></div>'
             f'<ol>{"".join(rows)}</ol>{t}</div>')
 
-FOOT_HANDLES = 'LinkedIn: Th3 Spaceio · Instagram: @official_spaceio · th3officialspaceio@gmail.com'
+FOOT_HANDLES = 'LinkedIn: Th3 Spaceio · Instagram: @official_spaceio · support@th3spaceio.com'
 
 def page(name, w, h, body, extra_css=""):
     html = f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{extra_css}</style></head><body style="--w:{w}px;--h:{h}px"><div class="bg"></div><div class="wrap">{body}</div></body></html>'
@@ -202,7 +202,7 @@ piece("flyer-a4-launch", A4W, A4H, 3.125, f"""
     </div>
   </div>
   <div class="foot a4foot">
-    <span style="display:grid;gap:3px"><span class="brand" style="font-size:12px">TH3 SPACEIO</span><span class="tagline">LEARN. BUILD. SECURE.</span></span><span style="display:grid;gap:3px;text-align:right"><span>LinkedIn: Th3 Spaceio · Instagram: @official_spaceio</span><span>th3officialspaceio@gmail.com</span></span>
+    <span style="display:grid;gap:3px"><span class="brand" style="font-size:12px">TH3 SPACEIO</span><span class="tagline">LEARN. BUILD. SECURE.</span></span><span style="display:grid;gap:3px;text-align:right"><span>LinkedIn: Th3 Spaceio · Instagram: @official_spaceio</span><span>support@th3spaceio.com</span></span>
   </div>
 </div>""", A4CSS, pdf=True)
 
@@ -236,7 +236,7 @@ piece("flyer-a4-classroom", A4W, A4H, 3.125, f"""
     <div class="step"><span class="n">2</span><div><h3>Students join from their phones</h3><p>They scan the code and quick join with just a username. Ten rounds, one go each, no email needed.</p></div></div>
     <div class="step"><span class="n">3</span><div><h3>Debrief on the big screen</h3><p>See who found which flaw, the wrong answer picked most often, and open any round to show the vulnerable line next to the fix.</p></div></div>
   </div>
-  <div class="strip" style="margin-top:20px"><b>FREE</b><span>Classes are free for teachers and trainers. Companies and bootcamps can also get a private team board, reports for your leads and snippets in your own stack: th3officialspaceio@gmail.com</span></div>
+  <div class="strip" style="margin-top:20px"><b>FREE</b><span>Classes are free for teachers and trainers. Companies and bootcamps can also get a private team board, reports for your leads and snippets in your own stack: support@th3spaceio.com</span></div>
   <div class="cta">
     <div class="qr" style="width:112px">{QR_CLASS}</div>
     <div>
@@ -245,7 +245,7 @@ piece("flyer-a4-classroom", A4W, A4H, 3.125, f"""
     </div>
   </div>
   <div class="foot a4foot">
-    <span style="display:grid;gap:3px"><span class="brand" style="font-size:12px">TH3 SPACEIO</span><span class="tagline">LEARN. BUILD. SECURE.</span></span><span style="display:grid;gap:3px;text-align:right"><span>LinkedIn: Th3 Spaceio · Instagram: @official_spaceio</span><span>th3officialspaceio@gmail.com</span></span>
+    <span style="display:grid;gap:3px"><span class="brand" style="font-size:12px">TH3 SPACEIO</span><span class="tagline">LEARN. BUILD. SECURE.</span></span><span style="display:grid;gap:3px;text-align:right"><span>LinkedIn: Th3 Spaceio · Instagram: @official_spaceio</span><span>support@th3spaceio.com</span></span>
   </div>
 </div>""", A4CSS, pdf=True)
 

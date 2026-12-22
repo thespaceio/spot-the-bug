@@ -8,6 +8,10 @@ Each round shows a short piece of code with one security flaw: backend code, a m
 
 Live at **https://thespaceio.github.io/spot-the-bug/**
 
+## What's new in v0.19.2
+
+- The contact email is now support@th3spaceio.com (About, For teams, flyers). The About profile says Faith graduated from the University of Ilorin and is based in Lagos.
+
 ## What's new in v0.19.1
 
 - **Built by Faith Alabi.** The About page has a "Built by" section with a short profile and a link to her LinkedIn, and the footer credits her too. The name and link live in `assets/js/config.js` (`BUILDER_NAME`, `BUILDER_LINKEDIN`).
